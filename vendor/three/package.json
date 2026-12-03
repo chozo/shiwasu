@@ -1,0 +1,6 @@
+{
+  "name": "three",
+  "version": "0.187.0",
+  "private": true,
+  "note": "build.js がバージョン表示に使うだけの最小ファイル。同梱の build/ は three r187 の配布ファイル"
+}

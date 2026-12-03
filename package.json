@@ -1,0 +1,21 @@
+{
+  "name": "shiwasu",
+  "version": "5.3.0",
+  "private": true,
+  "description": "師走、坊さんも走る — 坊さんが街中を走ってミッションを達成する3Dブラウザゲーム",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js && npx --yes serve@14 -l 8080 dist",
+    "serve": "npx --yes serve@14 -l 8080 dist",
+    "test": "node tests/logic.test.js",
+    "e2e": "node tests/screens.js && node tests/mute.js",
+    "ogp": "node build.js && node tools/ogp/make-ogp.mjs && node build.js",
+    "check": "node build.js && node tests/logic.test.js && node tests/screens.js && node tests/mute.js",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0",
+    "wrangler": "^4.171.0"
+  }
+}

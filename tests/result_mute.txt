@@ -1,0 +1,25 @@
+[タイトル画面]
+  PASS タイトルでも音ボタンが見えて画面内（右上）  {"l":300.9375,"r":376.359375,"t":13.859375,"b":47.859375,"vis":true}
+  PASS はじめは「音 ON」
+  PASS タイトルで押すと「音 OFF」
+  PASS タイトルで押してもゲームは始まらない
+[保存]
+  PASS 読み込み直しても「音 OFF」のまま（localStorage）
+[プレイ中]
+  PASS OFF のまま始めると音量 0（BGM は動いている）  {"state":"running","time":0.6826666666666666,"bgm":true,"muted":true,"gain":0}
+  PASS プレイ中はミニマップの下  {"mute":170.078125,"map":156.359375}
+  PASS M キーで「音 ON」・音量が戻る  {"state":"running","time":0.9866666666666667,"bgm":true,"muted":false,"gain":0.800000011920929}
+  PASS もう一度 M キーで「音 OFF」
+  PASS プレイ中に押しても走りは止まらない
+  PASS プレイ中にタップで「音 ON」
+[結果画面]
+  PASS ゲームオーバー画面になる
+  PASS 結果画面でも見えて右上
+[favicon・OGP]
+  PASS favicon と og:image・og:url・twitter:card  {"icon":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBye
+  PASS dist/shiwasu/ に index.html・favicon.svg・ogp.png
+  PASS 公開用 index.html は ./favicon.svg を参照
+  PASS ogp.png は 1200×630
+  PASS ページエラーなし  
+
+==== 18 件中 PASS 18 / FAIL 0 ====

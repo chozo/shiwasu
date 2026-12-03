@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>師走、坊さんも走る</title>
+<meta name="description" content="お坊さんを操って師走の街を駆け抜け、8つの煩悩を果たして除夜の鐘を撞く3Dランゲーム。">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="師走、坊さんも走る">
+<meta property="og:title" content="師走、坊さんも走る">
+<meta property="og:description" content="お坊さんを操って師走の街を駆け抜け、8つの煩悩を果たして除夜の鐘を撞く3Dランゲーム。">
+<meta property="og:url" content="https://game.chozo.net/shiwasu/">
+<meta property="og:image" content="https://game.chozo.net/shiwasu/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="師走、坊さんも走る：街を走るお坊さんと、煩悩を果たして喜ぶお坊さんのイラスト">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  html, body { margin: 0; height: 100%; background: #2a1a10; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  body { display: flex; align-items: center; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Yu Gothic", "Meiryo", sans-serif; color: #fff; }
+  #app { position: relative; overflow: hidden; background: #9fd6f7; touch-action: none; }
+  #c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  .hide { display: none !important; }
+  #red { opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255,40,20,.15) 30%, rgba(220,0,0,.75) 100%); }
+  .mincho { font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "YuMincho", "Noto Serif CJK JP", "Noto Sans CJK JP", serif; font-weight: 900; }
+  .ol { text-shadow: 0 2px 0 #3a1a08, 0 -2px 0 #3a1a08, 2px 0 0 #3a1a08, -2px 0 0 #3a1a08, 1.5px 1.5px 0 #3a1a08, -1.5px 1.5px 0 #3a1a08, 1.5px -1.5px 0 #3a1a08, -1.5px -1.5px 0 #3a1a08, 0 4px 6px rgba(0,0,0,.35); }
+
+  /* HUD */
+  #hudL { position: absolute; left: 4%; top: calc(2% + env(safe-area-inset-top)); }
+  #time { font-size: 38px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  #lives { margin-top: 8px; display: flex; gap: 4px; }
+  #lives svg { width: 27px; height: 25px; transition: transform .25s, opacity .25s; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+  #lives svg.lost { opacity: .4; transform: scale(.75); filter: grayscale(1); }
+  #lives.blink svg:not(.lost) { animation: blink .2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  #count { margin-top: 8px; font-size: 24px; line-height: 1; font-weight: 900; color: #ffe45c; } #count small { font-size: 14px; color: #fff; margin-right: 5px; }
+  #mapWrap { position: absolute; right: 3.5%; top: calc(2% + env(safe-area-inset-top)); width: 35%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 3px solid #fff6e0; box-shadow: 0 3px 8px rgba(0,0,0,.4); background: #8a7a60; }
+  #map { width: 100%; height: 100%; display: block; }
+  /* 音の ON/OFF：#app の直下（全画面で表示）。プレイ中はミニマップの下、タイトル・結果画面では右上。達成カード（z-index 5）の下に隠れる */
+  #mute { position: absolute; right: 3.5%; top: calc(2% + env(safe-area-inset-top) + 37% * 9 / 16 + 12px); min-width: 58px; height: 34px; padding: 0 9px; display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 9px; background: rgba(42,20,8,.55); color: #fff; font-size: 13px; font-weight: 800; pointer-events: auto; border: 0; font-family: inherit; white-space: nowrap; }
+  #mute svg { width: 17px; height: 17px; flex: none; } #mute .x { display: none; } #mute.off .x { display: inline; } #mute.off .w { display: none; } #mute.off { background: rgba(120,20,10,.7); }
+  #mute.top { top: calc(2% + env(safe-area-inset-top)); }
+  .warn { position: absolute; width: 0; height: 0; opacity: 0; border: 26px solid transparent; filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 5px rgba(255,0,0,.9)); }
+  #wL { left: -14px; top: 46%; border-right-color: #ff2d1a; } #wR { right: -14px; top: 46%; border-left-color: #ff2d1a; } #wB { left: calc(50% - 26px); bottom: 12px; border-top-color: #ff2d1a; border-bottom-width: 0; }
+
+  /* テロップ */
+  #telop { position: absolute; left: 0; right: 0; top: 19.5%; text-align: center; opacity: 0; }
+  #telop .tn { display: inline-block; padding: 3px 16px; border-radius: 6px; font-size: 17px; font-weight: 900; color: #fff; }
+  #telop .tm { font-size: 50px; line-height: 1.15; color: #ffe94d; white-space: nowrap; }
+  #telop .ts { font-size: 18px; font-weight: 900; }
+  #telop.show { animation: telop 1.7s cubic-bezier(.2,.9,.3,1.2) forwards; } #telop.long.show { animation-duration: 3s; }
+  @keyframes telop { 0% { opacity: 0; transform: scale(2.2) rotate(-7deg); } 10% { opacity: 1; transform: scale(.93) rotate(-4deg); } 16% { transform: scale(1.05) rotate(-4deg); } 22%, 78% { opacity: 1; transform: scale(1) rotate(-4deg); } 100% { opacity: 0; transform: translateY(-24px) rotate(-4deg); } }
+  /* v3.2 達成イラストのカットイン：スナップ写真風のカード（HUD の上。1em = 画面幅 / 24） */
+  #cutin { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: auto; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6); animation: cutDim .25s ease-out both; }
+  #snap { box-sizing: border-box; width: 19.2em; padding: .9em .9em 1em; background: #fffdf6; border-radius: .2em; box-shadow: 0 .2em .5em rgba(0,0,0,.4), 0 1em 2.2em rgba(0,0,0,.5); transform: rotate(-3deg); animation: snapIn .42s cubic-bezier(.2,.8,.3,1) both; }
+  #photo { position: relative; aspect-ratio: 2 / 3; overflow: hidden; background: #2a1a10; }
+  #photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; display: none; -webkit-user-drag: none; pointer-events: none; }
+  #photo img.on { display: block; }
+  #photo::after { content: ""; position: absolute; inset: 0; background: #fff; animation: snapFlash .4s ease-out both; }
+  @keyframes cutDim { from { background: rgba(0,0,0,0); } }
+  @keyframes snapIn { 0% { opacity: 0; transform: translateY(2.5em) rotate(5deg) scale(.7); } 60% { opacity: 1; transform: translateY(-.3em) rotate(-4.5deg) scale(1.04); } 100% { opacity: 1; transform: rotate(-3deg); } }
+  @keyframes snapFlash { from { opacity: 1; } to { opacity: 0; } }
+  /* 表示中だけテロップを写真の余白（#snap の中）へ移してキャプションにする */
+  #telop.cut { position: static; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1em .7em; margin-top: .7em; }
+  #telop.cut .tn { font-size: 1.1em; padding: .1em .8em; }
+  #telop.cut .ts { order: 1; font-size: 1.1em; color: #5a4636; text-shadow: none; }
+  #telop.cut .tm { order: 2; width: 100%; font-size: 2.5em !important; line-height: 1.2; color: #c2281a; text-shadow: none; }
+  #telop.cut.show { animation: capIn .45s ease-out both; }
+  @keyframes capIn { 0% { opacity: 0; } 45%, 100% { opacity: 1; } }
+  #ouch { position: absolute; left: 0; right: 0; top: 33%; text-align: center; font-size: 46px; font-weight: 900; color: #ff4632; opacity: 0; --n: 1; }
+  #ouch.show { animation: telop 1s cubic-bezier(.2,.9,.3,1.2) forwards; }
+
+  /* スティック */
+  #stick { position: absolute; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; background: rgba(255,255,255,.16); border: 3px solid rgba(255,255,255,.65); box-sizing: border-box; box-shadow: 0 0 0 2px rgba(60,25,5,.35); }
+  #knob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffc27a, #f0791a 70%); box-shadow: 0 3px 6px rgba(0,0,0,.4); }
+  #stick.idle { opacity: .55; }
+
+  /* 画面 */
+  .screen { position: absolute; inset: 0; pointer-events: auto; text-align: center; }
+  .btn { display: block; margin: 0 auto; width: 66%; padding: 15px 0 16px; border: 0; border-radius: 14px; font-family: inherit; font-size: 27px; font-weight: 900; letter-spacing: .14em; text-indent: .14em; color: #fff; background: linear-gradient(180deg, #ff9a2e, #e5590a); box-shadow: 0 6px 0 #8a2c00, 0 12px 20px rgba(0,0,0,.35); cursor: pointer; text-shadow: 0 2px 0 rgba(110,30,0,.7); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #8a2c00; }
+  #title h1 { position: absolute; left: 0; right: 0; top: 6.5%; margin: 0; font-size: 1em; transform: rotate(-4deg); }
+  #title h1 .l1 { display: block; font-size: 4.3em; line-height: 1; text-align: left; padding-left: 8%; color: #fff; }
+  #title h1 .l2 { display: block; font-size: 3.2em; line-height: 1.12; text-align: right; padding-right: 5%; color: #ffd23a; white-space: nowrap; margin-top: 4px; }
+  #title h1 span { text-shadow: 0 3px 0 #a0220c, 0 -3px 0 #a0220c, 3px 0 0 #a0220c, -3px 0 0 #a0220c, 2px 2px 0 #a0220c, -2px 2px 0 #a0220c, 2px -2px 0 #a0220c, -2px -2px 0 #a0220c, 0 8px 0 rgba(80,15,0,.85), 0 12px 14px rgba(0,0,0,.35); }
+  #title .bot { position: absolute; left: 0; right: 0; bottom: calc(5% + env(safe-area-inset-bottom)); }
+  #title .desc { text-align: center; color: #fff; font-size: 19px; font-weight: 700; line-height: 1.55; margin: 0 16px 12px; }
+  #title .ill { width: 74px; height: 74px; margin-bottom: 8px; }
+  #title .ill .kn { animation: kn 2.4s ease-in-out infinite; } @keyframes kn { 0%, 100% { transform: translate(0,0); } 25% { transform: translate(0,-15px); } 50% { transform: translate(15px,-4px); } 75% { transform: translate(-15px,-4px); } }
+  #bestT { font-size: 14px; font-weight: 800; margin-top: 16px; height: 18px; }
+  #over { background: rgba(40,8,4,.62); } #clear { background: linear-gradient(180deg, rgba(30,14,4,.5), rgba(30,14,4,.12) 45%, rgba(30,14,4,.72)); }
+  .mid { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); }
+  #over h2 { margin: 0; font-size: 60px; color: #ff5a44; } #over .sub { font-size: 17px; font-weight: 800; margin-top: 4px; }
+  .card { width: 74%; margin: 26px auto 30px; padding: 16px 0; border-radius: 14px; background: rgba(255,248,232,.95); color: #3a1a08; box-shadow: 0 6px 0 rgba(90,40,10,.6); }
+  .card .r { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 22px; font-size: 16px; font-weight: 800; } .card .r b { font-size: 29px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  #clear h2 { position: absolute; left: 0; right: 0; top: 7%; margin: 0; font-size: 52px; color: #ffe94d; line-height: 1.1; } #clear h2 small { display: block; font-size: 19px; color: #fff; }
+  #clear .bot { position: absolute; left: 0; right: 0; bottom: calc(5% + env(safe-area-inset-bottom)); }
+  #clear .card { margin: 0 auto 22px; padding: 14px 0 16px; }
+  #rTime { font-size: 54px; line-height: 1.05; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.02em; } #rLabel { font-size: 14px; font-weight: 800; color: #8a5a34; }
+  #rank { display: inline-block; margin-top: 8px; padding: 6px 24px 8px; font-size: 34px; color: #fff; background: #c2281a; border-radius: 8px; transform: rotate(-3deg); } #rBest { font-size: 13px; font-weight: 800; color: #8a5a34; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+  <div id="red" class="layer"></div>
+  <div id="hud" class="layer hide">
+    <div id="hudL">
+      <div id="time" class="ol">0:00.00</div>
+      <div id="lives"></div>
+      <div id="count" class="ol"><small>煩悩</small><span id="cnt">0</span>/8</div>
+    </div>
+    <div id="mapWrap"><canvas id="map" width="360" height="360"></canvas></div>
+    <div id="wL" class="warn"></div><div id="wR" class="warn"></div><div id="wB" class="warn"></div>
+    <div id="ouch" class="ol"></div>
+    <div id="cutin" class="hide"><div id="snap"><div id="photo"></div></div></div>
+    <div id="telop"><div class="tn" id="tn"></div><div class="tm mincho ol" id="tm"></div><div class="ts ol" id="ts"></div></div>
+    <div id="stick" class="idle"><div id="knob"></div></div>
+  </div>
+  <div id="title" class="screen">
+    <h1 class="mincho"><span class="l1">師走、</span><span class="l2">坊さんも走る</span></h1>
+    <div class="bot">
+      <p class="desc ol">お坊さんを操り、街中を走って<br>8つのミッションをクリアしよう！</p>
+      <svg class="ill" viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="rgba(60,25,5,.35)" stroke="#fff" stroke-width="3.5"/><path d="M46 12l7 9H39zM46 80l7-9H39zM12 46l9-7v14zM80 46l-9-7v14z" fill="#fff"/><g class="kn"><circle cx="46" cy="46" r="17" fill="#f0791a" stroke="#fff" stroke-width="3"/></g></svg>
+      <button class="btn" id="startBtn">はじめる</button>
+      <div id="bestT" class="ol"></div>
+    </div>
+  </div>
+  <div id="over" class="screen hide"><div class="mid">
+    <h2 class="mincho ol">往生</h2><div class="sub ol">除夜の鐘は撞けなかった…</div>
+    <div class="card"><div class="r"><span>達成した煩悩</span><b><span id="oCnt">0</span> / 8</b></div><div class="r"><span>経過タイム</span><b id="oTime">0:00.00</b></div></div>
+    <button class="btn" id="retryBtn">リトライ</button>
+  </div></div>
+  <div id="clear" class="screen hide">
+    <h2 class="mincho ol">ミッションコンプリート！<small>煩悩をすべて果たし、鐘を撞いた</small></h2>
+    <div class="bot"><div class="card"><div id="rLabel">クリアタイム</div><div id="rTime">0:00.00</div><div id="rank" class="mincho">住職級</div><div id="rBest"></div></div><button class="btn" id="againBtn">リトライ</button></div>
+  </div>
+  <button id="mute" class="top" aria-label="音の ON/OFF（M キー）" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg><span id="muteT">音 ON</span></button>
+</div>
+<script>
+/*__THREE__*/
+</script>
+<script>
+/*__LOGIC__*/
+</script>
+<script>
+/*__SOUND__*/
+</script>
+<script>
+/*__MONK__*/
+</script>
+<script>
+/*__TOWN__*/
+</script>
+<script>
+/*__ART__*/
+</script>
+<script>
+/*__MAIN__*/
+</script>
+</body>
+</html>
