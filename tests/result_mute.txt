@@ -8,7 +8,7 @@
 [プレイ中]
   PASS OFF のまま始めると音量 0（BGM は動いている）  {"state":"running","time":0.6826666666666666,"bgm":true,"muted":true,"gain":0}
   PASS プレイ中はミニマップの下  {"mute":170.078125,"map":156.359375}
-  PASS M キーで「音 ON」・音量が戻る  {"state":"running","time":0.9866666666666667,"bgm":true,"muted":false,"gain":0.800000011920929}
+  PASS M キーで「音 ON」・音量が戻る  {"state":"running","time":0.992,"bgm":true,"muted":false,"gain":0.800000011920929}
   PASS もう一度 M キーで「音 OFF」
   PASS プレイ中に押しても走りは止まらない
   PASS プレイ中にタップで「音 ON」

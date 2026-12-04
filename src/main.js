@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var L = MonkLogic, C = L.C, T = THREE, $ = function (id) { return document.getElementById(id); };
-  var params = new URLSearchParams(location.search), DEBUG = params.has('debug');
+  var params = new URLSearchParams(location.search), DEBUG = params.has('debug'), PROMO = params.has('promo'), pev = PROMO ? [] : null;   // promo：告知動画の撮影用の入口（tools/promo/）
   var g = L.createGame({ seed: params.has('seed') ? +params.get('seed') : undefined });
   var app = $('app'), AW = 360, AH = 640;
   var renderer = new T.WebGLRenderer({ canvas: $('c'), antialias: true, stencil: true, powerPreference: 'high-performance' });
@@ -189,7 +189,8 @@
   }
   function dist(e) { return Math.hypot(e.x - g.m.x, e.z - g.m.z); }
   function handle() {
-    g.events.splice(0).forEach(function (e) {
+    var evs = g.events.splice(0); if (pev) evs.forEach(function (e) { pev.push(Object.assign({ id: e.type === 'mission' ? L.MISSIONS[e.i].id : undefined }, e)); });
+    evs.forEach(function (e) {
       if (e.type === 'start') SFX.start();
       else if (e.type === 'mission') { var m = L.MISSIONS[e.i]; SFX.mission(m.id); town.pillars[e.i].g.visible = false; telop(m.name, '煩悩達成！', e.count + ' / 8', m.color); burst(g.m.x, 1.6, g.m.z, 34, [m.color, '#ffffff', '#ffe45c'], 6); openCut(m); }   // 紙吹雪は止まった状態で待ち、閉じると舞う
       else if (e.type === 'allDone') { var fin = function () { SFX.allDone(); telop('八つの煩悩、完遂', '煩悩達成！', '寺に戻って鐘を撞け！', '#c2281a', true); }; town.bellP.g.visible = true; if (cut) cut.after = fin; else fin(); }
@@ -212,5 +213,28 @@
     advance: function (sec, f) { f = f || 1 / 30; for (var n = Math.round(sec / f); n > 0; n--) tick(f); },
     skip: function (sec) { var r = renderer.render; renderer.render = function () { }; this.advance(sec); renderer.render = r; tick(1e-4); },
     state: function () { return { phase: g.phase, time: g.time, lives: g.lives, count: g.count, x: g.m.x, z: g.m.z, a: g.m.a, v: g.m.v, st: g.m.state, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; } }; }
+  // ---- 告知動画の撮影用（?promo=1 のときだけ。tools/promo/ の record.mjs が 1 コマずつ進める）----
+  // 遊び方・見た目は変えない。移動は本物と同じ api.bot の経路（tests と共通）で入れ、そのときはスティックの絵も同じ向きに動かす
+  if (PROMO) {
+    if (!api) api = { manual: false, bot: null };
+    var lastIn = null;
+    window.__game = {
+      manual: function (on) { api.manual = !!on; last = 0; },
+      step: function (dt) {
+        tick(dt); if (cut) renderer.render(scene, cam);   // カットイン中は tick が描かないので、ここで描く
+        if (api.bot && lastIn && g.phase === 'play' && !cut) {
+          var sx = -lastIn.x * Math.cos(camS.yaw) + lastIn.z * Math.sin(camS.yaw), fw = lastIn.x * Math.sin(camS.yaw) + lastIn.z * Math.cos(camS.yaw), l = Math.hypot(sx, fw) || 1;
+          stick.classList.remove('idle'); setKnob(sx / l * 44, -fw / l * 44);
+        } else if (!drag) { stick.classList.add('idle'); setKnob(0, 0); }
+      },
+      state: function () { return { phase: g.phase, time: g.time, count: g.count, lives: g.lives, x: g.m.x, z: g.m.z, a: g.m.a, st: g.m.state, invuln: g.invuln, cut: cut ? cut.id : null }; },
+      start: function () { begin(); },
+      closeCut: closeCut,
+      setBot: function (f) { api.bot = f ? function (gg) { lastIn = f(gg); return lastIn; } : null; lastIn = null; },
+      g: g, L: L, camS: camS,
+      drainEvents: function () { var e = pev; pev = []; return e; },
+      audio: { capture: SFX.capture, drain: SFX.drain, render: SFX.render }
+    };
+  }
   requestAnimationFrame(frame);
 })();

@@ -59,7 +59,23 @@ var SFX = (function () {
     resume: function () { if (ac && ac.state !== 'running') ac.resume(); },
     bgm: function (on) { if (!ac) return; if (on && !bgmOn) { bgmOn = true; step = 0; nextT = ac.currentTime + 0.1; clearInterval(timer); timer = setInterval(bgmTick, 60); } else if (!on) { bgmOn = false; clearInterval(timer); } }
   };
-  function def(name, f) { api[name] = function (a, b) { if (ac) f(ac.currentTime + 0.01, a, b); }; }
+  // 告知動画の撮影用（?promo=1）：capture 中は鳴らさずに呼び出しを記録し、render で任意の AudioContext（OfflineAudioContext）に同じ音を鳴らす
+  var cap = false, capQ = [], FN = {};
+  function def(name, f) { FN[name] = f; api[name] = function (a, b) { if (cap) { capQ.push({ name: name, args: [a, b] }); return; } if (ac) f(ac.currentTime + 0.01, a, b); }; }
+  api.capture = function (on) { cap = !!on; if (!on) capQ = []; };
+  api.drain = function () { var q = capQ; capQ = []; return q; };
+  var rc = null;   // 書き出し先ごとの出力（マスター → コンプ → destination）
+  api.render = function (ctx, name, args, when) {
+    if (!FN[name]) return;
+    if (!rc || rc.ctx !== ctx) {
+      var m = ctx.createGain(); m.gain.value = 0.8; var cp = ctx.createDynamicsCompressor(); m.connect(cp); cp.connect(ctx.destination);
+      var sg = ctx.createGain(); sg.gain.value = 0.9; sg.connect(m);
+      var b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      rc = { ctx: ctx, sfx: sg, nb: b };
+    }
+    var keep = [ac, sfx, nb]; ac = ctx; sfx = rc.sfx; nb = rc.nb;
+    try { FN[name](when, args && args[0], args && args[1]); } finally { ac = keep[0]; sfx = keep[1]; nb = keep[2]; }
+  };
   def('mission', function (t, id) { M[id](t); tone(1320, t, 0.5, 'sine', 0.12); });
   def('step', function (t, alt) { tone(alt ? 520 : 430, t, 0.07, 'sine', 0.34, alt ? 440 : 360); tone(1300, t, 0.02, 'triangle', 0.08); });   // 木魚の足音
   def('horn', function (t, v, pan) { v = v === undefined ? 1 : v; [0, 0.2].forEach(function (x) { tone(415, t + x, 0.15, 'square', 0.13 * v); tone(523, t + x, 0.15, 'square', 0.13 * v); }); });

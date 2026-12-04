@@ -4,3 +4,4 @@ shots/
 .DS_Store
 .wrangler/
 assets/media-generation-*.json
+tools/promo/bgm.wav

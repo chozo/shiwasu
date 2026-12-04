@@ -17,6 +17,11 @@
   - `tests/mute.js`（v5.3、18件）：音ボタンが全画面で押せる・M キー・設定の保存・音量 0 になること・favicon と OGP のメタタグ・`dist/shiwasu/` の中身
 - **公開名（slug）**：`shiwasu`（2026-12-04 にユーザーが決定。フォルダ名は `035_siwasu` のまま）。公開 URL は https://game.chozo.net/shiwasu/ 、GitHub は https://github.com/chozo/shiwasu 。変えるときは `src/game.html` のメタタグ、`build.js` の `SLUG`、`tools/ogp/make-ogp.mjs` の `SLUG` をそろえて直し、`npm run ogp` で画像も作り直す
 - **公開**：https://game.chozo.net/shiwasu/ （Cloudflare Workers + Static Assets、Worker 名 `shiwasu`、`wrangler.jsonc`。ルートは `game.chozo.net/shiwasu` と `game.chozo.net/shiwasu/*` だけで、workers.dev は使わない）。`npm run deploy` でビルドして `dist/` を公開する。GitHub：https://github.com/chozo/shiwasu
+- **告知動画（2026-12-04）**：`npm run promo` で縦型 1080×1920・約 29 秒の MP4 を作る（ビルド → BGM 合成 → 撮影 → 書き出し）。出力はアプリの隣の `../video/`（`shiwasu-promo.mp4`・`-cover.jpg`・`-sheet.jpg`、途中ファイルは `../video/work/`）。動画はリポジトリに含めない
+  - 台本 `tools/promo/scenario.js`、見た目 `tools/promo/promo.css`、BGM `tools/promo/make-bgm.mjs`（一から合成。陽音階のメロディ・木魚・最後に鐘。外部音源なし）。`record.mjs` / `stage.js` は promo-video スキルのひな形のまま。`tools/promo/package.json` はこのフォルダだけ ES モジュールにするためのもの
+  - `PROMO_EVERY=15 npm run promo`：15 コマおきの確認用一覧（`../video/shiwasu-promo-preview.jpg`）だけ作る。`PROMO_ENCODE_ONLY=1 node tools/promo/record.mjs`：撮り直さずに音だけ書き出し直す
+  - ゲーム側の撮影用の入口は `?promo=1` のときだけ有効（`src/main.js` の末尾の `window.__game`、`src/sound.js` の `SFX.capture / drain / render`）。普段の遊びには影響しない。移動は `tests/route.js` の A* 経路をなぞる入力で、場面の切り替え（店・犬・チンピラの前へ移す）は台本の中だけの編集
+  - 称号（ランク）が出るクリア画面は映さない（鐘を撞く場面の途中でエンドカードにする）
 - **仕様書**：`SPEC.md`（v1）、`SPEC_v2.md`、`SPEC_v3.md`、`SPEC_v32.md`、`SPEC_v4.md`。ゲーム内容の正はこの一連の SPEC と、下の版ごとの変更記録
 - **イラスト差し替えの手順**：原画は `assets/elder/`（年配の坊さん版、現行）。`assets/clear_*.jpg` が埋め込み用の軽量版で、原画を幅608px・JPEG品質55に落としたもの（8枚で約1.1MB）。差し替え時は同じ変換で clear_*.jpg を作り直してからビルドする。旧版は `assets/orig/`（高解像度）と `assets/young/`（軽量版）に保管
 - **守ること**：
